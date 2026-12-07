@@ -1,0 +1,8 @@
+{
+  "name": "Cek Kekuatan Prompt",
+  "description": "Aplikasi web interaktif untuk peserta IHT AI PLN Indonesia Power UBP Grati dalam menilai dan memperbaiki prompt berdasarkan komponen Task, Context, dan References (TCR).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
