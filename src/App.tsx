@@ -57,15 +57,39 @@ export default function App() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/analyze-prompt', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ prompt: trimmed }),
-      });
+      const attemptAnalyze = async () => {
+        const response = await fetch('/api/analyze-prompt', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ prompt: trimmed }),
+        });
 
-      const payload = (await response.json()) as AnalysisResult & { error?: string };
+        const rawText = await response.text();
+        let payload: (AnalysisResult & { error?: string }) | null = null;
+        try {
+          payload = JSON.parse(rawText) as AnalysisResult & { error?: string };
+        } catch {
+          payload = null;
+        }
+
+        return { response, payload };
+      };
+
+      let { response, payload } = await attemptAnalyze();
+
+      // Retry once if upstream proxy/server returned a transient non-JSON or 404/503 response
+      if (!payload || response.status === 404 || response.status === 503) {
+        await new Promise((resolve) => window.setTimeout(resolve, 900));
+        ({ response, payload } = await attemptAnalyze());
+      }
+
+      if (!payload) {
+        throw new Error(
+          'Layanan analisis belum merespons dalam format yang benar. Teks Anda tetap tersimpan—silakan coba analisis ulang.'
+        );
+      }
 
       if (!response.ok) {
         throw new Error(
